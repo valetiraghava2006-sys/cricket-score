@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Cricket Score</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #101820;
+      color: #fff;
+      text-align: center;
+      padding: 40px;
+    }
+    .score-card {
+      background: #1c1c1c;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #0f0;
+      display: inline-block;
+    }
+    h1 {
+      color: #00ff00;
+    }
+  </style>
+</head>
+<body>
+  <h1>🏏 Live Cricket Score</h1>
+  <div class="score-card" id="score">Loading scores...</div>
+
+  <script>
+    async function getLiveScore() {
+      const url = 'https://api.cricapi.com/v1/currentMatches?apikey=efba577a-dbd2-4235-a5f3-a1af169e7e17&offset=0';
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const matches = data.data;
+
+        if (!matches || matches.length === 0) {
+          document.getElementById('score').innerText = "No live matches right now.";
+          return;
+        }
+
+        // Show first live match
+        const match = matches[0];
+        const info = `
+          ${match.name}<br>
+          ${match.status}<br>
+          ${match.teams[0]} vs ${match.teams[1]}<br>
+          <b>${match.score[0]?.r || 0}/${match.score[0]?.w || 0}</b> (${match.score[0]?.o || 0} overs)
+        `;
+        document.getElementById('score').innerHTML = info;
+
+      } catch (error) {
+        document.getElementById('score').innerText = "Error fetching data.";
+        console.error(error);
+      }
+    }
+
+    getLiveScore();
+    setInterval(getLiveScore, 30000); // refresh every 30 seconds
+  </script>
+</body>
+</html>
